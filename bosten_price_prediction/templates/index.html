@@ -1,0 +1,50 @@
+<!-- templates/index.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Boston Housing Price Predictor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <main class="page">
+    <div class="card">
+      <header class="card-header">
+        <h1>Boston Housing Price Predictor</h1>
+        <p class="muted">Professional UI • Enter 13 features to predict median house price (in $1000s)</p>
+      </header>
+
+      <form method="POST" class="form-grid">
+        {% for f in features %}
+        <label class="field">
+          <span class="field-label">{{ f }}</span>
+          <input name="{{ f }}" type="text" inputmode="decimal" placeholder="Enter {{ f }}" value="{{ request.form.get(f, '') if request.method=='POST' else '' }}">
+        </label>
+        {% endfor %}
+
+        <div class="form-actions">
+          <button type="submit" class="btn primary">Predict</button>
+          <a href="{{ url_for('example') }}" class="btn ghost">Fill Example</a>
+          <a href="{{ url_for('index') }}" class="btn">Reset</a>
+        </div>
+      </form>
+
+      <section class="result">
+        {% if prediction is not none %}
+          <div class="result-card">
+            <div class="result-value">${{ '%.2f'|format(prediction) }}</div>
+            <div class="result-sub">Predicted median house price (in $1000s)</div>
+          </div>
+        {% else %}
+          <div class="placeholder">No prediction yet — fill the form and click Predict.</div>
+        {% endif %}
+      </section>
+
+      <footer class="card-footer">
+        <div class="meta">Model: {{ metadata.model if metadata else 'trained model' }}</div>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>
